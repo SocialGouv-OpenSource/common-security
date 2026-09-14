@@ -1,0 +1,80 @@
+#!/bin/sh
+# =============================================================================
+# Guardian pre-commit — dépôt common-security
+# Refuse de committer des fichiers sensibles (données DomiFa, exports, logs,
+# secrets, clés, binaires volumineux) ou des symlinks pointant hors du dépôt.
+# Ce dépôt ne doit contenir QUE des skills (méthodes) — jamais de vraie donnée.
+# Voir CLAUDE.md.  Activation : `git config core.hooksPath hooks`.
+# =============================================================================
+set -u
+
+blocked=0
+fail() { printf '\033[0;31m  ✗ %s\033[0m\n' "$1" >&2; blocked=1; }
+
+repo=$(git rev-parse --show-toplevel)
+
+# Extensions interdites (données, archives, binaires, secrets)
+DENY_EXT='xlsx|xls|xlsm|csv|tsv|log|sql|dump|bak|zip|gz|tgz|tar|7z|rar|pdf|pcap|pcapng|har|sqlite|sqlite3|db|pem|key|crt|cer|der|p12|pfx|jks|keystore|ppk'
+# Motifs de nom de fichier suspects
+DENY_NAME='(^|/)\.env($|\.)|dump|(^|/)export|backup|secret|credential|id_rsa|id_ed25519'
+# Motifs de secret dans le contenu
+SECRET_RE='BEGIN (RSA |EC |DSA |OPENSSH |PGP )?PRIVATE KEY|AKIA[0-9A-Z]{16}|ASIA[0-9A-Z]{16}|ghp_[0-9A-Za-z]{36}|xox[baprs]-[0-9A-Za-z-]{10,}|AIza[0-9A-Za-z_-]{35}'
+MAX_BYTES=1048576   # 1 Mo
+
+tmp=$(mktemp)
+git diff --cached --name-only --diff-filter=ACM >"$tmp"
+[ -s "$tmp" ] || { rm -f "$tmp"; exit 0; }
+
+while IFS= read -r f; do
+  [ -z "$f" ] && continue
+
+  # nom suspect
+  printf '%s' "$f" | grep -Eiq "$DENY_NAME" && fail "nom de fichier suspect : $f"
+
+  # extension interdite
+  case "$f" in
+    *.*) ext=$(printf '%s' "${f##*.}" | tr 'A-Z' 'a-z')
+         printf '%s' "$ext" | grep -Eq "^($DENY_EXT)$" && fail "extension interdite (.$ext) : $f" ;;
+  esac
+
+  # taille du blob indexé
+  size=$(git cat-file -s ":$f" 2>/dev/null || echo 0)
+  [ "$size" -gt "$MAX_BYTES" ] && fail "fichier > 1 Mo ($size o), suspect : $f"
+
+  mode=$(git ls-files -s -- "$f" | awk '{print $1}')
+
+  # symlink pointant hors du dépôt
+  if [ "$mode" = "120000" ]; then
+    target=$(git show ":$f" 2>/dev/null)
+    case "$target" in
+      /*) fail "symlink absolu (hors dépôt) : $f -> $target" ;;
+      *)  d=$(cd "$repo/$(dirname "$f")" 2>/dev/null && cd "$(dirname "$target")" 2>/dev/null && pwd || echo "")
+          case "$d/" in
+            "$repo"/*|"$repo"/) : ;;
+            *) fail "symlink hors du dépôt : $f -> $target" ;;
+          esac ;;
+    esac
+  else
+    # contenu : secrets (fichiers non-symlink)
+    git show ":$f" 2>/dev/null | LC_ALL=C grep -Eq "$SECRET_RE" && fail "secret potentiel dans : $f"
+  fi
+done <"$tmp"
+rm -f "$tmp"
+
+# Renfort : gitleaks si disponible
+if command -v gitleaks >/dev/null 2>&1; then
+  if ! gitleaks git --pre-commit --staged --redact --no-banner >/dev/null 2>&1; then
+    fail "gitleaks a détecté un secret dans les fichiers indexés (voir : gitleaks git --pre-commit --staged --verbose)"
+  fi
+fi
+
+if [ "$blocked" -ne 0 ]; then
+  printf '\033[0;31m✗ Commit bloqué par le guardian common-security.\033[0m\n' >&2
+  printf '  Ce dépôt ne contient que des skills — aucune donnée réelle ni secret.\n' >&2
+  printf '  Corrigez, ou en dernier recours (à vos risques) : git commit --no-verify\n' >&2
+  exit 1
+fi
+
+# Rappel non bloquant : relecture humaine obligatoire avant push
+printf '\033[0;33m! Guardian OK. Rappel : relire avant push, seul common-security peut partir vers un remote.\033[0m\n' >&2
+exit 0

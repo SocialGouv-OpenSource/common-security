@@ -1,0 +1,44 @@
+# common-security — méthode & outils d'audit de code assisté par IA
+
+Repo **interne SocialGouv**. Objectif : partager, entre nos équipes, **comment auditer un repo** — bonnes
+pratiques, outils, leviers — en particulier **« balancer plusieurs IA » sur un dépôt**, suivre des guidelines,
+puis **trier et classer** les résultats selon nos critères. Le contenu est **générique** : réutilisable sur
+n'importe lequel de nos repos. DomiFa / les rapports « Seki » servent d'**exemples**.
+
+## ⛔ Ce que ce repo partage — et ce qu'il ne contient JAMAIS
+
+Ce repo diffuse la **méthode et l'outillage**. Il ne contient **jamais** :
+
+- de **résultats d'audit / findings** réels (registre de risques rempli, rapport nominatif d'un repo audité) ;
+- de **données** issues d'un repo audité (dumps, exports `.xlsx`/`.csv`, logs, captures, PII) ;
+- de **secrets** (clés, tokens, `.env`, identifiants), ni d'**exploit prêt à l'emploi** ciblant un système réel.
+
+Ces éléments restent dans l'**espace d'audit privé** de chaque équipe, hors de ce repo. Le hook `pre-commit`
+(et `pre-push`) **bloque** ces contenus ; ce n'est pas un substitut à la relecture humaine avant de pousser.
+
+> Règle simple : **si c'est de la méthode, ça peut entrer ; si c'est un résultat ou une donnée, non.**
+
+## Contenu
+
+```
+common-security/
+  README.md                 mission + mode d'emploi
+  CLAUDE.md                 ce fichier
+  GUIDELINES.md             bonnes pratiques d'audit + critères de tri/classement
+  .claude/skills/
+    audit-multi-ia/          orchestrer plusieurs IA/outils sur un repo, croiser, dédoublonner
+    secu-analyse-renforcee/  vérifier & trier les findings (déclaré≠exécuté≠atteignable), coter
+    rgpd-data-mapping/       détecter & qualifier les données personnelles d'un repo
+    dataviz-seki/            restituer un registre de risques (HTML imprimable)
+    dsfr-docs/               gabarit de page HTML (DSFR, optionnel)
+  hooks/                    guardians pre-commit / pre-push
+```
+
+## Conventions
+
+- **Langue** : français. Vocabulaire neutre (repo, findings, atteignabilité, cotation).
+- **Exemples** : on peut illustrer avec DomiFa/Seki, mais **jamais** avec une vraie donnée ou un vrai finding —
+  toujours anonymiser / inventer.
+- **Traçabilité** : une méthode qui dit « vérifier dans le code » exige de citer `fichier:ligne` du repo *audité*
+  (dans les livrables privés, pas ici).
+- **Skills** : un `SKILL.md` = une méthode réutilisable, pas un rapport. Actives quand on travaille dans ce repo.

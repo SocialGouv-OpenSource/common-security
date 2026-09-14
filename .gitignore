@@ -1,0 +1,48 @@
+# --- Système / dépendances ---
+.DS_Store
+node_modules/
+dist/
+*.log
+
+# --- Lien local hors dépôt ---
+# dsfr-skill est un symlink vers ../../domifa (repo voisin) : local uniquement,
+# ne doit pas être committé (serait un lien cassé après clone).
+.claude/skills/dsfr-skill
+
+# --- Données sensibles : NE JAMAIS committer (voir CLAUDE.md) ---
+# Ce dépôt ne contient que des skills. Aucune donnée réelle, aucun livrable
+# d'analyse, aucun secret. Le hook pre-commit refuse ces types même en `add -f`.
+*.xlsx
+*.xls
+*.xlsm
+*.csv
+*.tsv
+*.sql
+*.dump
+*.bak
+*.zip
+*.gz
+*.tgz
+*.tar
+*.7z
+*.rar
+*.pdf
+*.pcap
+*.pcapng
+*.har
+*.sqlite
+*.sqlite3
+*.db
+*.pem
+*.key
+*.crt
+*.cer
+*.der
+*.p12
+*.pfx
+*.jks
+*.keystore
+*.ppk
+.env
+.env.*
+!.env.example

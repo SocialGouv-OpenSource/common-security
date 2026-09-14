@@ -1,0 +1,48 @@
+#!/bin/sh
+# =============================================================================
+# Guardian pre-push — dépôt common-security
+# Dernier filet avant l'envoi vers un remote : re-scanne le contenu suivi pour
+# refuser tout secret, donnée réelle, clé ou binaire volumineux qui aurait pu
+# passer (ex. commit fait avec --no-verify). Voir CLAUDE.md.
+# Activation : `git config core.hooksPath hooks`.
+# =============================================================================
+set -u
+
+blocked=0
+fail() { printf '\033[0;31m  ✗ %s\033[0m\n' "$1" >&2; blocked=1; }
+
+DENY_EXT='xlsx|xls|xlsm|csv|tsv|log|sql|dump|bak|zip|gz|tgz|tar|7z|rar|pdf|pcap|pcapng|har|sqlite|sqlite3|db|pem|key|crt|cer|der|p12|pfx|jks|keystore|ppk'
+DENY_NAME='(^|/)\.env($|\.)|dump|(^|/)export|backup|secret|credential|id_rsa|id_ed25519'
+MAX_BYTES=1048576
+
+# Fichiers suivis (via fichier temporaire : la boucle tourne dans le shell
+# principal, donc `blocked` est bien conservé).
+tmp=$(mktemp)
+git ls-files >"$tmp"
+while IFS= read -r f; do
+  [ -z "$f" ] && continue
+  printf '%s' "$f" | grep -Eiq "$DENY_NAME" && fail "nom suspect suivi : $f"
+  case "$f" in
+    *.*) ext=$(printf '%s' "${f##*.}" | tr 'A-Z' 'a-z')
+         printf '%s' "$ext" | grep -Eq "^($DENY_EXT)$" && fail "extension interdite suivie (.$ext) : $f" ;;
+  esac
+  size=$(git cat-file -s "HEAD:$f" 2>/dev/null || echo 0)
+  [ "$size" -gt "$MAX_BYTES" ] && fail "fichier suivi > 1 Mo ($size o) : $f"
+done <"$tmp"
+rm -f "$tmp"
+
+# Scan secrets sur tout l'historique à pousser
+if command -v gitleaks >/dev/null 2>&1; then
+  if ! gitleaks git --redact --no-banner >/dev/null 2>&1; then
+    fail "gitleaks a détecté un secret dans l'historique (détail : gitleaks git --verbose)"
+  fi
+fi
+
+if [ "$blocked" -ne 0 ]; then
+  printf '\033[0;31m✗ Push bloqué par le guardian common-security.\033[0m\n' >&2
+  printf '  Ce dépôt ne partage que de la méthode — aucun résultat, donnée ni secret.\n' >&2
+  exit 1
+fi
+
+printf '\033[0;33m! Guardian pre-push OK.\033[0m\n' >&2
+exit 0
