@@ -25,7 +25,9 @@ common-security/
   README.md                 mission + mode d'emploi
   CLAUDE.md                 ce fichier
   GUIDELINES.md             bonnes pratiques d'audit + critères de tri/classement
+  MOTEURS-IA.md             style & nouveautés de chaque moteur IA + routage
   .claude/skills/
+    parcours-pentest/        playbook complet : phases, tests précis, prompts pour orienter l'IA
     audit-multi-ia/          orchestrer plusieurs IA/outils sur un repo, croiser, dédoublonner
     secu-analyse-renforcee/  vérifier & trier les findings (déclaré≠exécuté≠atteignable), coter
     rgpd-data-mapping/       détecter & qualifier les données personnelles d'un repo

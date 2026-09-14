@@ -9,12 +9,16 @@ Le principe : **aucune source unique n'est fiable seule**. On lance plusieurs pa
 normalise leurs sorties dans un format commun, puis on croise. Un finding vu par plusieurs sources monte en
 confiance ; un finding unique doit être vérifié à la main (skill `secu-analyse-renforcee`).
 
+> Ce croisement est une phase du **`parcours-pentest`** (le playbook complet). Le style de chaque moteur et le
+> routage sont dans **`MOTEURS-IA.md`**.
+
 ## Composer les passes (diversifier pour couvrir)
 
-- **Plusieurs moteurs IA — chacun sa vision.** Utiliser des moteurs différents (**Codex, Claude, DeepSeek**,
-  et le pipeline **Seki**…) : ils ne voient pas les mêmes choses. Varier aussi le **prompt** par passe (une
-  « surface d'attaque / entrées », une « dépendances & chaîne d'appro », une « authz / logique métier », une
-  « secrets & config »). Diversité de moteurs **et** de cadrage > répéter le même prompt.
+- **Plusieurs moteurs IA — chacun sa vision.** Utiliser des moteurs différents (**Claude, Codex, DeepSeek,
+  Gemini**, et le pipeline **Seki**…) : ils ne voient pas les mêmes choses. Le **style propre** de chaque moteur
+  et le **tableau de routage** (quel moteur pour quelle tâche) sont dans **`MOTEURS-IA.md`**. Varier aussi le
+  **prompt** par passe (une « surface d'attaque / entrées », une « dépendances & chaîne d'appro », une « authz /
+  logique métier », une « secrets & config »). Diversité de moteurs **et** de cadrage > répéter le même prompt.
 - **Scanners déterministes** en parallèle des IA :
   - secrets : `gitleaks`, `trufflehog` ;
   - dépendances : `osv-scanner`, `npm/pnpm/yarn audit`, `pip-audit`, `trivy`, `grype` ;

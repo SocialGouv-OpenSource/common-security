@@ -13,17 +13,22 @@ et produire automatiquement **un rapport + une feuille de route** de correctifs 
 > ⛔ Ce repo partage la **méthode**, jamais les **résultats** : aucun finding réel, aucune donnée, aucun secret
 > d'un repo audité. Voir `CLAUDE.md`. Les guardians `pre-commit`/`pre-push` l'imposent.
 
-## La démarche en 4 temps
+## Le parcours
 
-1. **Balancer les IA & outils** (`audit-multi-ia`) — lancer plusieurs passes **indépendantes** sur le repo :
-   moteurs IA aux angles différents (**Codex, Claude, DeepSeek, Seki**…) + scanners SAST/deps/secrets ; collecter
-   et normaliser leurs sorties.
+Le playbook complet est la skill **`parcours-pentest`** : cadrage → recon → **tests précis par famille**
+(avec la skill offensive à charger + le prompt pour orienter l'IA) → croisement multi-IA → triage → rapport +
+feuille de route. Inspiré de la méthodo **claude-red** (skills par famille) et d'un harnais de scénarios précis.
+
+En résumé, en 4 temps :
+
+1. **Balancer les IA & outils** (`audit-multi-ia`) — plusieurs passes **indépendantes** : moteurs aux angles
+   différents (**Claude, Codex, DeepSeek, Gemini, Seki**…) + scanners SAST/deps/secrets. Style & routage de
+   chaque moteur : **`MOTEURS-IA.md`**.
 2. **Suivre les guidelines** (`GUIDELINES.md`) — la grille commune : ce qu'on cherche, comment on vérifie.
-3. **Trier & classer** (`secu-analyse-renforcee` + `GUIDELINES.md`) — vérifier chaque finding
-   (déclaré ≠ exécuté ≠ atteignable), dédoublonner, coter selon nos critères.
-4. **Restituer** (`dataviz-seki` + `dsfr-docs`) — **rapport** de findings cotés **+ feuille de route** de
-   correctifs priorisés, en page HTML lisible et imprimable.
-   *(Le rapport rempli reste dans l'espace privé de l'équipe, pas dans ce repo.)*
+3. **Trier & classer** (`secu-analyse-renforcee` + `GUIDELINES.md`) — vérifier (déclaré ≠ exécuté ≠ atteignable),
+   dédoublonner, coter.
+4. **Restituer** (`dataviz-seki` + `dsfr-docs`) — **rapport** coté **+ feuille de route** priorisée, HTML
+   imprimable. *(Le rapport rempli reste dans l'espace privé de l'équipe, pas dans ce repo.)*
 
 Volet spécifique **données personnelles** : `rgpd-data-mapping` (détecter & qualifier les DCP d'un repo).
 
@@ -31,11 +36,19 @@ Volet spécifique **données personnelles** : `rgpd-data-mapping` (détecter & q
 
 | Skill | Rôle |
 |---|---|
+| `parcours-pentest` | Playbook complet : parcours phase par phase, tests précis, prompts pour orienter l'IA |
 | `audit-multi-ia` | Orchestrer plusieurs IA/outils sur un repo, croiser et dédoublonner les sorties |
 | `secu-analyse-renforcee` | Vérifier & trier les findings (atteignabilité, cotation) façon « Seki » |
 | `rgpd-data-mapping` | Détecter & qualifier les données personnelles manipulées par un repo |
 | `dataviz-seki` | Restituer un registre de risques en HTML imprimable |
 | `dsfr-docs` | Gabarit de page HTML (DSFR) pour la restitution (optionnel) |
+
+## Documents
+
+| Doc | Rôle |
+|---|---|
+| `GUIDELINES.md` | Bonnes pratiques + critères de tri/classement (gravité, atteignabilité, domaine, état) |
+| `MOTEURS-IA.md` | Style propre & nouveautés de chaque moteur IA + tableau de routage |
 
 ## Guardians (protection commit & push)
 
