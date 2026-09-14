@@ -61,6 +61,42 @@ id · titre · domaine · fichier:ligne · déclencheur · source(s) · gravité
 4. **Ne pas jeter les uniques** : un finding vu par une seule passe peut être le plus important (souvent la
    logique métier qu'aucun scanner ne voit). Il passe en priorité de **vérification manuelle**.
 
+## Maîtriser le budget (tokens/crédit) et savoir s'arrêter
+
+Le multi-IA **multiplie** la consommation : sans frein, on « crame » du crédit pour un rendement décroissant.
+Toute campagne a donc un **budget** et une **règle d'arrêt**.
+
+**1. Fixer le budget (Phase 0).** Un plafond global (en tokens ou en €) + un sous-plafond par phase et par
+moteur. Le noter dans le cadrage.
+
+**2. Moduler AVANT de dépenser** (du moins cher au plus cher — c'est le contexte lu qui coûte le plus) :
+- **Portée** : cibler les chemins haut-risque, ne pas balayer tout le repo d'un coup.
+- **Moteur** : ratisser avec le **moins cher** (DeepSeek open-weight/local, tiers Flash/Haiku) ; réserver les
+  moteurs **chers** (Opus, Codex/Sol) à la logique, la **vérification croisée** et la **rédaction**.
+- **Effort** : baisser la molette d'effort/raisonnement sur les passes de ratissage.
+- **Fan-out** : borner le nombre de passes/sous-agents ; **échantillonner** (une passe large, puis approfondir
+  seulement les zones qui remontent).
+- **Cache** : réutiliser le même contexte (cache de prompt) entre passes sur la même cible `repo@commit`.
+
+**3. Ordre de dépense** : d'abord le **déterministe** (scanners gitleaks/osv/semgrep — quasi gratuit), puis le
+**ratissage IA bon marché**, enfin les **moteurs chers** uniquement sur les candidats à fort enjeu.
+
+**4. Conditions d'arrêt (stop conditions).**
+```
+budget_restant = plafond_global - cumul_tokens
+si budget_restant <= 0            -> STOP campagne (rendre l'état déjà collecté, il reste exploitable)
+si cout_passe > quota_passe       -> couper CETTE passe (souvent une IA qui boucle)
+si nouveaux_findings(3 dernières passes) == 0 -> arrêter cette dimension (rendement nul)
+kill switch                        -> tout stopper à la main ; les findings déjà triés restent valides
+```
+
+**5. Mesurer.** Suivre les tokens in/out par passe et par moteur dans un petit *budget-ledger* (c'est un
+**résultat** → hors de ce repo).
+
+**Dans Claude Code** : molette d'effort (`/config`), **choix du modèle par tâche** (Haiku pour le ratissage,
+Opus pour la synthèse/vérif), nombre de sous-agents borné, portée de contexte réduite ; un **hook** peut refuser
+de lancer une passe au-delà du budget. La jauge de tokens de session donne le cumul en temps réel.
+
 ## Passer la main
 
 Le lot dédoublonné part vers `secu-analyse-renforcee` (vérifier atteignabilité, coter) puis `dataviz-seki`

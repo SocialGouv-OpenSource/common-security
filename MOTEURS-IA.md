@@ -61,6 +61,19 @@ Ce n'est pas un moteur mais **la méthode** que ce repo capitalise (voir `parcou
 **Règle d'or** : pour un finding à fort enjeu, exiger **≥ 2 moteurs indépendants** ; un désaccord se tranche
 dans le **code** (déclaré ≠ exécuté ≠ atteignable), pas au vote.
 
+## Coût & budget
+
+Les moteurs n'ont pas le même coût : router en conséquence pour **moduler le crédit**.
+
+| Rôle budgétaire | Moteurs typiques | Usage |
+|---|---|---|
+| **Bon marché / gros volume** | DeepSeek V4 (open-weight, déployable en interne), tiers Flash / Haiku | Ratissage large, première passe, échantillonnage |
+| **Cher / forte valeur** | Claude Opus 5, Codex GPT-5.2 / Sol | Logique métier, vérification croisée, PoC, rédaction |
+
+On ratisse avec le bon marché, on **réserve le cher aux candidats à fort enjeu**, et on **s'arrête au plafond**
+ou quand le rendement tombe à zéro. Détail des leviers et des conditions d'arrêt : `audit-multi-ia` § « Maîtriser
+le budget ».
+
 ## Sources (à revérifier — septembre 2026)
 - Claude Opus 5 : anthropic.com (system card 24/07/2026), NeuralTrust, MarkTechPost.
 - GPT-5.2-Codex / GPT-5.6 : openai.com, VentureBeat, Help Net Security, The Hacker News.
