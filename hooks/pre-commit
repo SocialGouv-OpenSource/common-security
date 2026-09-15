@@ -28,6 +28,25 @@ git diff --cached --name-only --diff-filter=ACM >"$tmp"
 while IFS= read -r f; do
   [ -z "$f" ] && continue
 
+  mode=$(git ls-files -s -- "$f" | awk '{print $1}')
+
+  # Symlink : aucun contenu propre. On vérifie seulement qu'il pointe DANS le
+  # dépôt (une skill vendorisée -> vendor/), puis on passe. On ne lui applique
+  # PAS les règles de nom/extension/secret : un nom de skill comme
+  # « offensive-cicd-secrets » n'est pas un fichier de secret.
+  if [ "$mode" = "120000" ]; then
+    target=$(git show ":$f" 2>/dev/null)
+    case "$target" in
+      /*) fail "symlink absolu (hors dépôt) : $f -> $target" ;;
+      *)  d=$(cd "$repo/$(dirname "$f")" 2>/dev/null && cd "$(dirname "$target")" 2>/dev/null && pwd || echo "")
+          case "$d/" in
+            "$repo"/*|"$repo"/) : ;;
+            *) fail "symlink hors du dépôt : $f -> $target" ;;
+          esac ;;
+    esac
+    continue
+  fi
+
   # nom suspect
   printf '%s' "$f" | grep -Eiq "$DENY_NAME" && fail "nom de fichier suspect : $f"
 
@@ -41,23 +60,8 @@ while IFS= read -r f; do
   size=$(git cat-file -s ":$f" 2>/dev/null || echo 0)
   [ "$size" -gt "$MAX_BYTES" ] && fail "fichier > 1 Mo ($size o), suspect : $f"
 
-  mode=$(git ls-files -s -- "$f" | awk '{print $1}')
-
-  # symlink pointant hors du dépôt
-  if [ "$mode" = "120000" ]; then
-    target=$(git show ":$f" 2>/dev/null)
-    case "$target" in
-      /*) fail "symlink absolu (hors dépôt) : $f -> $target" ;;
-      *)  d=$(cd "$repo/$(dirname "$f")" 2>/dev/null && cd "$(dirname "$target")" 2>/dev/null && pwd || echo "")
-          case "$d/" in
-            "$repo"/*|"$repo"/) : ;;
-            *) fail "symlink hors du dépôt : $f -> $target" ;;
-          esac ;;
-    esac
-  else
-    # contenu : secrets (fichiers non-symlink)
-    git show ":$f" 2>/dev/null | LC_ALL=C grep -Eq "$SECRET_RE" && fail "secret potentiel dans : $f"
-  fi
+  # contenu : secrets (fichiers non-symlink)
+  git show ":$f" 2>/dev/null | LC_ALL=C grep -Eq "$SECRET_RE" && fail "secret potentiel dans : $f"
 done <"$tmp"
 rm -f "$tmp"
 

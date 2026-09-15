@@ -36,12 +36,32 @@ Volet spécifique **données personnelles** : `rgpd-data-mapping` (détecter & q
 
 | Skill | Rôle |
 |---|---|
+| `demarrer` | Point d'entrée dev : cadre l'audit (cible, focus, profils, budget), réclame les infos manquantes (API…), rappelle la règle (analyse locale + dynamique préprod encadrée par UA whitelisté), oriente vers le parcours |
 | `parcours-pentest` | Playbook complet : parcours phase par phase, tests précis, prompts pour orienter l'IA |
 | `audit-multi-ia` | Orchestrer plusieurs IA/outils sur un repo, croiser et dédoublonner les sorties |
 | `secu-analyse-renforcee` | Vérifier & trier les findings (atteignabilité, cotation) façon « Seki » |
 | `rgpd-data-mapping` | Détecter & qualifier les données personnelles manipulées par un repo |
+| `design-rapport` | Design moderne et lisible des livrables (hero, tuiles KPI, cartes de finding, cotation visuelle) en DSFR |
 | `dataviz-seki` | Restituer un registre de risques en HTML imprimable |
 | `dsfr-docs` | Gabarit de page HTML (DSFR) pour la restitution (optionnel) |
+
+### Skills externes (vendorisées)
+
+En plus des skills maison, on aspire des skills d'émetteurs tiers **sans copie** : chaque émetteur est un
+**submodule git épinglé** sous `vendor/`, symlinké dans `.claude/skills/`. Aujourd'hui :
+
+- **claude-red** (`SnailSploit`, MIT) — 78 skills `offensive-*` (une par famille de vuln : IDOR, JWT, SSRF,
+  cloud, conteneurs, CI/CD…) pour orienter l'IA lors des tests.
+- **security-audit** (Cloudflare, MIT) — audit statique source-first : registre de couverture, chasseurs
+  isolés, vérification adversariale, `findings.json` validé.
+- **CyberMes** (`Zyrexnn`, Apache-2.0) — framework **dynamique** (CLI/MCP) qui pilote `nuclei`/`sqlmap`/`ffuf`…
+  Outil, pas des skills Claude Code (non exposé dans `.claude/skills/`). **Préprod uniquement**, via la Phase 2
+  bis de `parcours-pentest` (URL `staging`/`dev`/`preprod` + `User-Agent: social-pentester-dnum` whitelisté WAF).
+
+Le registre (URL, commit épinglé, licence, statut de relecture), la convention de vendoring et la procédure de
+mise à jour sont dans **`SKILLS-EXTERNES.md`**. Cloner avec `git clone --recurse-submodules`.
+
+Vue d'ensemble illustrée (tous les outils + couverture et pistes) : **`index.html`** (page DSFR autonome).
 
 ## Documents
 

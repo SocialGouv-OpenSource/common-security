@@ -1,0 +1,359 @@
+<!doctype html>
+<html lang="fr" data-fr-scheme="light">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>common-security — boîte à outils d'audit</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@gouvfr/dsfr@1.14.4/dist/dsfr/dsfr.min.css" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@gouvfr/dsfr@1.14.4/dist/utility/utility.min.css" />
+  <!-- Documentation interne : méthode uniquement, aucune donnée ni finding réel. Voir CLAUDE.md. -->
+  <style>
+    .egal-hauteur { height: 100%; }
+    .hero { background: var(--background-alt-blue-france); border-radius: 1rem; }
+    .kpi { background: var(--background-default-grey); border: 1px solid var(--border-default-grey);
+           border-radius: .75rem; padding: 1.25rem 1.5rem; height: 100%; }
+    .kpi__num { display: block; font-size: 2.25rem; line-height: 1.1; font-weight: 700;
+                color: var(--text-active-blue-france); }
+    .kpi__lab { color: var(--text-mention-grey); margin: 0; }
+    .section-lead { color: var(--text-mention-grey); }
+    @media print {
+      * { -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; box-shadow: none !important; }
+      .no-print, .fr-header, .fr-footer { display: none !important; }
+      @page { size: A4 portrait; margin: 1.4cm; }
+      h2 { break-after: avoid; }
+      .fr-table, .fr-card, .fr-callout, .fr-alert, .kpi { break-inside: avoid; }
+      .hero { background: transparent; border: 1px solid var(--border-default-grey); }
+    }
+  </style>
+</head>
+<body>
+
+  <header role="banner" class="fr-header no-print">
+    <div class="fr-header__body">
+      <div class="fr-container">
+        <div class="fr-header__body-row">
+          <div class="fr-header__brand fr-enlarge-link">
+            <div class="fr-header__brand-top">
+              <div class="fr-header__logo"><p class="fr-logo">République<br>Française</p></div>
+              <div class="fr-header__navbar">
+                <button class="fr-btn--menu fr-btn" data-fr-opened="false" aria-controls="modal-menu"
+                        aria-haspopup="menu" id="btn-menu" title="Menu">Menu</button>
+              </div>
+            </div>
+            <div class="fr-header__service">
+              <a href="#contenu" title="common-security — accueil">
+                <p class="fr-header__service-title">common-security</p>
+              </a>
+              <p class="fr-header__service-tagline">Boîte à outils d'audit de sécurité assisté par IA</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="fr-header__menu fr-modal" id="modal-menu" aria-labelledby="btn-menu">
+      <div class="fr-container">
+        <button class="fr-btn--close fr-btn" aria-controls="modal-menu" title="Fermer">Fermer</button>
+        <nav class="fr-nav" role="navigation" aria-label="Menu principal">
+          <ul class="fr-nav__list">
+            <li class="fr-nav__item"><a class="fr-nav__link" href="#parcours" target="_self">Parcours</a></li>
+            <li class="fr-nav__item"><a class="fr-nav__link" href="#maison" target="_self">Skills maison</a></li>
+            <li class="fr-nav__item"><a class="fr-nav__link" href="#externes" target="_self">Émetteurs</a></li>
+            <li class="fr-nav__item"><a class="fr-nav__link" href="#couverture" target="_self">Couverture</a></li>
+            <li class="fr-nav__item"><a class="fr-nav__link" href="#suite" target="_self">Aller plus loin</a></li>
+            <li class="fr-nav__item"><a class="fr-nav__link" href="exemple-rapport.html" target="_self">Exemple de rapport</a></li>
+          </ul>
+        </nav>
+      </div>
+    </div>
+  </header>
+
+  <main id="contenu" role="main" class="fr-container fr-py-6w">
+
+    <!-- HERO -->
+    <div class="hero fr-p-4w fr-p-md-6w fr-mb-5w">
+      <ul class="fr-badges-group fr-mb-2w">
+        <li><span class="fr-badge fr-badge--blue-cumulus">SocialGouv · interne</span></li>
+        <li><span class="fr-badge fr-badge--green-emeraude">Méthode, pas de résultat</span></li>
+      </ul>
+      <h1 class="fr-mb-1w">🛡️ Boîte à outils d'audit assisté par IA</h1>
+      <p class="fr-text--lead fr-mb-2w">Ce que fait chaque brique, comment elles s'articulent, ce qui est couvert
+        et les pistes pour aller plus loin — pour <strong>pentester nos propres applications</strong>.</p>
+      <a class="fr-link fr-icon-file-text-line fr-link--icon-left" href="exemple-rapport.html">📄 Voir un exemple de rapport</a>
+    </div>
+
+    <!-- KPI -->
+    <div class="fr-grid-row fr-grid-row--gutters fr-mb-5w">
+      <div class="fr-col-6 fr-col-md-3"><div class="kpi"><span class="kpi__num">7</span><p class="kpi__lab">phases, du cadrage à la restitution</p></div></div>
+      <div class="fr-col-6 fr-col-md-3"><div class="kpi"><span class="kpi__num">79</span><p class="kpi__lab">skills externes exposées</p></div></div>
+      <div class="fr-col-6 fr-col-md-3"><div class="kpi"><span class="kpi__num">3</span><p class="kpi__lab">émetteurs vendorisés (submodules)</p></div></div>
+      <div class="fr-col-6 fr-col-md-3"><div class="kpi"><span class="kpi__num">100%</span><p class="kpi__lab">analyse locale · dynamique préprod</p></div></div>
+    </div>
+
+    <!-- RÈGLE -->
+    <section>
+      <div class="fr-callout fr-icon-shield-line fr-mb-5w">
+        <h2 class="fr-callout__title fr-h4">Règle d'emploi</h2>
+        <div class="fr-callout__text">
+          <ul>
+            <li><strong>Analyse (statique + IA) : 100 % locale</strong> — sur une copie du code, au besoin en bac
+              à sable réseau coupé. Rien ne sort.</li>
+            <li><strong>Tests dynamiques : préprod UNIQUEMENT</strong> — URL contenant <code>staging</code>,
+              <code>dev</code> ou <code>preprod</code> (vérifiée par <code>guard-preprod.sh</code>), trafic marqué
+              <code>User-Agent : social-pentester-dnum</code> whitelisté sur le WAF de préprod (jamais la prod).</li>
+            <li><strong>Résultats privés</strong> (findings, rapports, PoC) → espace d'audit de l'équipe, hors du dépôt.</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- PARCOURS -->
+    <section class="fr-mb-5w">
+      <h2 id="parcours">Le parcours 🧭</h2>
+      <p class="section-lead fr-mb-3w">Sept temps, du cadrage à la restitution.</p>
+      <div class="fr-grid-row fr-grid-row--gutters">
+        <div class="fr-col-12 fr-col-md-6 fr-col-lg-4">
+          <div class="fr-card fr-card--no-arrow egal-hauteur">
+            <div class="fr-card__body"><div class="fr-card__content">
+              <div class="fr-card__start"><ul class="fr-badges-group"><li><span class="fr-badge fr-badge--sm fr-badge--blue-cumulus">Phase 0</span></li></ul></div>
+              <h3 class="fr-card__title">🎯 Cadrage</h3>
+              <p class="fr-card__desc">Cible <code>repo@commit</code>, périmètre, profils d'attaquant, budget, autorisation.</p>
+              <p class="fr-card__detail">demarrer · parcours-pentest</p>
+            </div></div>
+          </div>
+        </div>
+        <div class="fr-col-12 fr-col-md-6 fr-col-lg-4">
+          <div class="fr-card fr-card--no-arrow egal-hauteur">
+            <div class="fr-card__body"><div class="fr-card__content">
+              <div class="fr-card__start"><ul class="fr-badges-group"><li><span class="fr-badge fr-badge--sm fr-badge--blue-cumulus">Phase 1</span></li></ul></div>
+              <h3 class="fr-card__title">🔍 Recon</h3>
+              <p class="fr-card__desc">Surface d'attaque, dépendances, secrets, données personnelles.</p>
+              <p class="fr-card__detail">rgpd-data-mapping · gitleaks · osv-scanner</p>
+            </div></div>
+          </div>
+        </div>
+        <div class="fr-col-12 fr-col-md-6 fr-col-lg-4">
+          <div class="fr-card fr-card--no-arrow egal-hauteur">
+            <div class="fr-card__body"><div class="fr-card__content">
+              <div class="fr-card__start"><ul class="fr-badges-group"><li><span class="fr-badge fr-badge--sm fr-badge--blue-cumulus">Phase 2</span></li></ul></div>
+              <h3 class="fr-card__title">🧩 Statique</h3>
+              <p class="fr-card__desc">Tests par famille de vulnérabilité + passe à couverture.</p>
+              <p class="fr-card__detail">offensive-* · security-audit</p>
+            </div></div>
+          </div>
+        </div>
+        <div class="fr-col-12 fr-col-md-6 fr-col-lg-4">
+          <div class="fr-card fr-card--no-arrow egal-hauteur">
+            <div class="fr-card__body"><div class="fr-card__content">
+              <div class="fr-card__start"><ul class="fr-badges-group"><li><span class="fr-badge fr-badge--sm fr-badge--orange-terre-battue">Phase 2 bis</span></li></ul></div>
+              <h3 class="fr-card__title">🌐 Dynamique</h3>
+              <p class="fr-card__desc">Requêtes réelles sur <strong>préprod</strong> uniquement (UA whitelisté).</p>
+              <p class="fr-card__detail">CyberMes · nuclei · sqlmap · ffuf</p>
+            </div></div>
+          </div>
+        </div>
+        <div class="fr-col-12 fr-col-md-6 fr-col-lg-4">
+          <div class="fr-card fr-card--no-arrow egal-hauteur">
+            <div class="fr-card__body"><div class="fr-card__content">
+              <div class="fr-card__start"><ul class="fr-badges-group"><li><span class="fr-badge fr-badge--sm fr-badge--blue-cumulus">Phase 3</span></li></ul></div>
+              <h3 class="fr-card__title">🔀 Croisement</h3>
+              <p class="fr-card__desc">Plusieurs moteurs IA, dédoublonnage, marquage de confiance.</p>
+              <p class="fr-card__detail">audit-multi-ia</p>
+            </div></div>
+          </div>
+        </div>
+        <div class="fr-col-12 fr-col-md-6 fr-col-lg-4">
+          <div class="fr-card fr-card--no-arrow egal-hauteur">
+            <div class="fr-card__body"><div class="fr-card__content">
+              <div class="fr-card__start"><ul class="fr-badges-group"><li><span class="fr-badge fr-badge--sm fr-badge--blue-cumulus">Phase 4</span></li></ul></div>
+              <h3 class="fr-card__title">⚖️ Triage</h3>
+              <p class="fr-card__desc">Déclaré ≠ exécuté ≠ atteignable, cotation P1…P4.</p>
+              <p class="fr-card__detail">secu-analyse-renforcee</p>
+            </div></div>
+          </div>
+        </div>
+        <div class="fr-col-12 fr-col-md-6 fr-col-lg-4">
+          <div class="fr-card fr-card--no-arrow egal-hauteur">
+            <div class="fr-card__body"><div class="fr-card__content">
+              <div class="fr-card__start"><ul class="fr-badges-group"><li><span class="fr-badge fr-badge--sm fr-badge--green-emeraude">Phase 5</span></li></ul></div>
+              <h3 class="fr-card__title">📊 Restitution</h3>
+              <p class="fr-card__desc">Rapport coté + feuille de route priorisée, HTML imprimable.</p>
+              <p class="fr-card__detail">design-rapport · dataviz-seki</p>
+            </div></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SKILLS MAISON -->
+    <section class="fr-mb-5w">
+      <h2 id="maison">Skills maison</h2>
+      <p class="section-lead fr-mb-3w">Développées et maintenues dans ce dépôt.</p>
+      <div class="fr-grid-row fr-grid-row--gutters">
+        <div class="fr-col-12 fr-col-md-6 fr-col-lg-4">
+          <div class="fr-card fr-card--no-arrow fr-enlarge-link egal-hauteur">
+            <div class="fr-card__body"><div class="fr-card__content">
+              <h3 class="fr-card__title"><span class="fr-icon-flashlight-line fr-mr-1w" aria-hidden="true"></span>demarrer</h3>
+              <p class="fr-card__desc">Point d'entrée dev : cadre l'intervention, réclame les infos manquantes (API, données, config), rappelle la règle, aiguille.</p>
+            </div></div>
+          </div>
+        </div>
+        <div class="fr-col-12 fr-col-md-6 fr-col-lg-4">
+          <div class="fr-card fr-card--no-arrow egal-hauteur">
+            <div class="fr-card__body"><div class="fr-card__content">
+              <h3 class="fr-card__title"><span class="fr-icon-road-map-line fr-mr-1w" aria-hidden="true"></span>parcours-pentest</h3>
+              <p class="fr-card__desc">Le playbook complet phase par phase : quoi tester, quelle skill charger, quel moteur, comment vérifier (GET de suivi).</p>
+            </div></div>
+          </div>
+        </div>
+        <div class="fr-col-12 fr-col-md-6 fr-col-lg-4">
+          <div class="fr-card fr-card--no-arrow egal-hauteur">
+            <div class="fr-card__body"><div class="fr-card__content">
+              <h3 class="fr-card__title"><span class="fr-icon-git-merge-line fr-mr-1w" aria-hidden="true"></span>audit-multi-ia</h3>
+              <p class="fr-card__desc">Orchestrer plusieurs passes indépendantes (moteurs + scanners), normaliser, croiser, dédoublonner ; maîtrise du budget.</p>
+            </div></div>
+          </div>
+        </div>
+        <div class="fr-col-12 fr-col-md-6 fr-col-lg-4">
+          <div class="fr-card fr-card--no-arrow egal-hauteur">
+            <div class="fr-card__body"><div class="fr-card__content">
+              <h3 class="fr-card__title"><span class="fr-icon-scales-3-line fr-mr-1w" aria-hidden="true"></span>secu-analyse-renforcee</h3>
+              <p class="fr-card__desc">Vérifier &amp; trier les findings façon « Seki » : atteignabilité, cotation P1…P4, correctif prouvé.</p>
+            </div></div>
+          </div>
+        </div>
+        <div class="fr-col-12 fr-col-md-6 fr-col-lg-4">
+          <div class="fr-card fr-card--no-arrow egal-hauteur">
+            <div class="fr-card__body"><div class="fr-card__content">
+              <h3 class="fr-card__title"><span class="fr-icon-shield-line fr-mr-1w" aria-hidden="true"></span>rgpd-data-mapping</h3>
+              <p class="fr-card__desc">Détecter &amp; qualifier les données personnelles d'un repo (modèle de données, exports, texte libre).</p>
+            </div></div>
+          </div>
+        </div>
+        <div class="fr-col-12 fr-col-md-6 fr-col-lg-4">
+          <div class="fr-card fr-card--no-arrow egal-hauteur">
+            <div class="fr-card__body"><div class="fr-card__content">
+              <h3 class="fr-card__title"><span class="fr-icon-palette-line fr-mr-1w" aria-hidden="true"></span>design-rapport · dataviz-seki</h3>
+              <p class="fr-card__desc">Mettre en forme un rapport moderne et lisible (cartes, tuiles, registre de risques) au Design System de l'État.</p>
+            </div></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- EXTERNES -->
+    <section class="fr-mb-5w">
+      <h2 id="externes">Émetteurs externes vendorisés</h2>
+      <p class="section-lead fr-mb-3w">Aucune copie : chaque émetteur est un <strong>submodule git épinglé</strong>
+        sous <code>vendor/</code>. Provenance et relecture dans <code>SKILLS-EXTERNES.md</code>.</p>
+      <div class="fr-grid-row fr-grid-row--gutters">
+        <div class="fr-col-12 fr-col-md-4">
+          <div class="fr-card fr-card--no-arrow egal-hauteur">
+            <div class="fr-card__body"><div class="fr-card__content">
+              <h3 class="fr-card__title">claude-red</h3>
+              <p class="fr-card__desc">78 skills <code>offensive-*</code>, une par famille de vulnérabilité (IDOR, JWT, SSRF, cloud, conteneurs, CI/CD…) pour orienter l'IA. Exposées dans <code>.claude/skills/</code>.</p>
+              <div class="fr-card__start"><ul class="fr-badges-group">
+                <li><span class="fr-badge fr-badge--sm fr-badge--success">MIT</span></li>
+                <li><span class="fr-badge fr-badge--sm">SnailSploit</span></li>
+              </ul></div>
+            </div></div>
+          </div>
+        </div>
+        <div class="fr-col-12 fr-col-md-4">
+          <div class="fr-card fr-card--no-arrow egal-hauteur">
+            <div class="fr-card__body"><div class="fr-card__content">
+              <h3 class="fr-card__title">security-audit</h3>
+              <p class="fr-card__desc">Audit statique source-first : registre de couverture déterministe, chasseurs isolés, vérification adversariale, <code>findings.json</code> validé. Notre instrument de « 360° ».</p>
+              <div class="fr-card__start"><ul class="fr-badges-group">
+                <li><span class="fr-badge fr-badge--sm fr-badge--success">MIT</span></li>
+                <li><span class="fr-badge fr-badge--sm">Cloudflare</span></li>
+              </ul></div>
+            </div></div>
+          </div>
+        </div>
+        <div class="fr-col-12 fr-col-md-4">
+          <div class="fr-card fr-card--no-arrow egal-hauteur">
+            <div class="fr-card__body"><div class="fr-card__content">
+              <h3 class="fr-card__title">CyberMes</h3>
+              <p class="fr-card__desc">Framework <strong>dynamique</strong> (CLI + MCP) pilotant nuclei, sqlmap, ffuf, httpx, katana. <strong>Outil</strong>, pas des skills (non exposé). Préprod + UA uniquement.</p>
+              <div class="fr-card__start"><ul class="fr-badges-group">
+                <li><span class="fr-badge fr-badge--sm fr-badge--success">Apache-2.0</span></li>
+                <li><span class="fr-badge fr-badge--sm">Zyrexnn</span></li>
+              </ul></div>
+            </div></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- COUVERTURE -->
+    <section class="fr-mb-5w">
+      <h2 id="couverture">Ce qui est couvert — et ce qui ne l'est pas</h2>
+      <div class="fr-grid-row fr-grid-row--gutters">
+        <div class="fr-col-12 fr-col-md-6">
+          <div class="fr-callout fr-callout--green-emeraude fr-icon-check-line egal-hauteur">
+            <h3 class="fr-callout__title fr-h5">Couvert aujourd'hui</h3>
+            <div class="fr-callout__text">
+              <ul class="fr-mb-0">
+                <li>Audit <strong>statique source-first</strong> avec registre de couverture.</li>
+                <li>Techniques offensives par <strong>famille</strong> (78 skills).</li>
+                <li>Amorce de <strong>dynamique</strong> sur préprod.</li>
+                <li><strong>Triage &amp; cotation</strong> reproductibles.</li>
+                <li><strong>Données personnelles</strong> (RGPD).</li>
+                <li><strong>Croisement multi-IA</strong> et budget maîtrisé.</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+        <div class="fr-col-12 fr-col-md-6">
+          <div class="fr-alert fr-alert--warning egal-hauteur">
+            <h3 class="fr-alert__title">Pas (ou peu) couvert</h3>
+            <ul class="fr-mb-0">
+              <li><strong>Détection / réponse (bleu)</strong> : pas de signatures → règles WAF/SIEM.</li>
+              <li><strong>Fuzzing coverage-guided</strong> et DAST authentifié non outillés.</li>
+              <li><strong>Supply-chain runtime</strong> : ni SBOM ni vérif de signatures.</li>
+              <li><strong>IaC / conteneurs</strong> : trivy config / checkov / hadolint hors parcours.</li>
+              <li><strong>Non-régression sécurité</strong> : les correctifs ne deviennent pas des tests.</li>
+              <li><strong>Industrialisation</strong> : parcours manuel, pas de CI nocturne sur préprod.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SUITE -->
+    <section class="fr-mb-3w">
+      <h2 id="suite">Aller plus loin (pistes priorisées)</h2>
+      <div class="fr-table fr-table--bordered fr-table--multiline">
+        <table>
+          <caption>Prochaines briques à construire, par priorité</caption>
+          <thead><tr><th scope="col">Piste</th><th scope="col">Pourquoi</th><th scope="col">Amorce</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">Volet détection « purple »</th><td>Transformer chaque technique testée en règle de détection : la vraie auto-défense.</td><td>Signatures <code>offensive-*</code> → règles WAF/SIEM → <code>logs-analyzer</code>.</td></tr>
+            <tr><th scope="row">Industrialiser le multi-agents</th><td>« Lâcher X IA » de façon reproductible et budgétée.</td><td>Outil Workflow (1 agent = moteur × dimension + 1 vérif) + budget-ledger + CI nocturne sur préprod.</td></tr>
+            <tr><th scope="row">Couverture unifiée</th><td>Un seul « 360° » pour toutes les passes.</td><td>Étendre le registre de couverture comme instrument commun.</td></tr>
+            <tr><th scope="row">Supply-chain</th><td>Détecter des dépendances malveillantes / falsifiées.</td><td>SBOM + provenance (sigstore) ; brancher <code>shai-hulud-detect</code>, <code>security-scan-deps</code>.</td></tr>
+            <tr><th scope="row">IaC &amp; conteneurs</th><td>La configuration de déploiement est une surface d'attaque.</td><td>trivy config / checkov / hadolint dès la Phase 1.</td></tr>
+            <tr><th scope="row">Non-régression sécurité</th><td>Éviter la réapparition d'un défaut corrigé.</td><td>Chaque finding P1/P2 corrigé → un test rejoué à chaque mise en production.</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="fr-footer no-print" role="contentinfo">
+    <div class="fr-container">
+      <div class="fr-footer__bottom">
+        <ul class="fr-footer__bottom-list">
+          <li class="fr-footer__bottom-item"><span class="fr-footer__bottom-link">Documentation interne — aucune donnée ni finding réel</span></li>
+          <li class="fr-footer__bottom-item"><span class="fr-footer__bottom-link">Sources : SKILLS-EXTERNES.md</span></li>
+          <li class="fr-footer__bottom-item"><span class="fr-footer__bottom-link">Règles : CLAUDE.md</span></li>
+        </ul>
+      </div>
+    </div>
+  </footer>
+
+  <script type="module" src="https://cdn.jsdelivr.net/npm/@gouvfr/dsfr@1.14.4/dist/dsfr.module.min.js"></script>
+  <script nomodule src="https://cdn.jsdelivr.net/npm/@gouvfr/dsfr@1.14.4/dist/dsfr.nomodule.min.js"></script>
+</body>
+</html>

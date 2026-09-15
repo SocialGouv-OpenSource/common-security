@@ -26,15 +26,31 @@ common-security/
   CLAUDE.md                 ce fichier
   GUIDELINES.md             bonnes pratiques d'audit + critères de tri/classement
   MOTEURS-IA.md             style & nouveautés de chaque moteur IA + routage
+  SKILLS-EXTERNES.md        registre des émetteurs vendorisés + convention (submodules, MAJ, cotation)
   .claude/skills/
+    demarrer/                point d'entrée dev : cadrage (focus, infos manquantes API…), règle analyse-locale /
+                             dynamique-préprod (UA social-pentester-dnum whitelisté WAF), aiguillage
     parcours-pentest/        playbook complet : phases, tests précis, prompts pour orienter l'IA
     audit-multi-ia/          orchestrer plusieurs IA/outils sur un repo, croiser, dédoublonner
     secu-analyse-renforcee/  vérifier & trier les findings (déclaré≠exécuté≠atteignable), coter
     rgpd-data-mapping/       détecter & qualifier les données personnelles d'un repo
+    design-rapport/          design moderne des livrables (hero, tuiles KPI, cartes, cotation visuelle) en DSFR
     dataviz-seki/            restituer un registre de risques (HTML imprimable)
     dsfr-docs/               gabarit de page HTML (DSFR, optionnel)
+    offensive-*, security-audit -> symlinks vers vendor/ (skills externes ; voir SKILLS-EXTERNES.md)
+  vendor/                   submodules git épinglés (émetteurs externes, méthode uniquement) :
+    claude-red/              SnailSploit — 78 skills offensive-* (MIT)
+    cloudflare-security-audit/  Cloudflare — skill d'audit source-first (MIT)
+    cybermes/                Zyrexnn — framework dynamique (Apache-2.0) ; OUTIL, non exposé en skills ; préprod+UA
+    link-skills.sh           (re)génère les symlinks .claude/skills/ -> vendor/ après un bump
+  guard-preprod.sh          garde-fou : refuse une cible dynamique dont l'URL n'a pas staging|dev|preprod
+  index.html                vue d'ensemble DSFR : tous les outils, la couverture et les pistes
   hooks/                    guardians pre-commit / pre-push
 ```
+
+**Skills externes = submodules, jamais de copie.** On n'édite pas `vendor/` (sinon la MAJ devient un merge) ;
+on épingle un commit, on relit, on symlinke. Tout le suivi (URL, commit, licence, relecture) est dans
+`SKILLS-EXTERNES.md`. Cloner avec `git clone --recurse-submodules` (ou `git submodule update --init`).
 
 ## Conventions
 

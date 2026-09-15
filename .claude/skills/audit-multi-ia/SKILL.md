@@ -24,6 +24,10 @@ confiance ; un finding unique doit être vérifié à la main (skill `secu-analy
   - dépendances : `osv-scanner`, `npm/pnpm/yarn audit`, `pip-audit`, `trivy`, `grype` ;
   - SAST : `semgrep` (règles OWASP/langage), linters sécurité du langage ;
   - IaC/conteneurs : `trivy config`, `checkov`, `hadolint`.
+- **Passe structurée à couverture** : la skill **`security-audit`** (Cloudflare) déroule recon → chasseurs
+  isolés → vérificateur qui tente de réfuter, et produit un `findings.json` validé + un registre de ce qui a été
+  couvert (ou non). Sa sortie est **une passe de plus** à normaliser et croiser ; correspondance verdicts ↔
+  P1…P4 dans `SKILLS-EXTERNES.md`. Démarrer en profil `quick` avec un `budget`.
 - **Passe humaine ciblée** sur les zones à fort impact (auth, paiement, upload, endpoints admin).
 
 Les IA trouvent la **logique** (atteignabilité, chaînage, métier) ; les scanners trouvent le **connu**

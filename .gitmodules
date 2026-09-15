@@ -1,0 +1,9 @@
+[submodule "vendor/cloudflare-security-audit"]
+	path = vendor/cloudflare-security-audit
+	url = https://github.com/cloudflare/security-audit-skill.git
+[submodule "vendor/claude-red"]
+	path = vendor/claude-red
+	url = https://github.com/SnailSploit/Claude-Red.git
+[submodule "vendor/cybermes"]
+	path = vendor/cybermes
+	url = https://github.com/Zyrexnn/Cybermes.git

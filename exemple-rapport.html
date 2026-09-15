@@ -1,0 +1,276 @@
+<!doctype html>
+<html lang="fr" data-fr-scheme="light">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Exemple de rapport d'audit (fictif)</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@gouvfr/dsfr@1.14.4/dist/dsfr/dsfr.min.css" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@gouvfr/dsfr@1.14.4/dist/utility/utility.min.css" />
+  <!-- EXEMPLE FICTIF — gabarit calqué sur le modèle « registre de risques » (skill dataviz-seki / design-rapport).
+       Aucune donnée, aucun finding réel. Un rapport rempli reste privé, hors de ce dépôt. -->
+  <style>
+    .hero { background: var(--background-alt-blue-france); border-bottom: 1px solid var(--border-default-grey); }
+    .hero h1 { max-width: 48rem; }
+    .section-titre { display: flex; align-items: center; gap: .75rem; }
+    .section-titre [class*="fr-icon-"] { color: var(--text-action-high-blue-france); }
+
+    /* chiffres clés */
+    .stat { height: 100%; padding: 1.25rem 1.25rem 1rem; background: var(--background-default-grey);
+      border: 1px solid var(--border-default-grey); border-top: 4px solid var(--c); }
+    .stat--error { --c: var(--border-plain-error); --ci: var(--text-default-error); }
+    .stat--warning { --c: var(--border-plain-warning); --ci: var(--text-default-warning); }
+    .stat--success { --c: var(--border-plain-success); --ci: var(--text-default-success); }
+    .stat--info { --c: var(--border-plain-info); --ci: var(--text-default-info); }
+    .stat__icone { color: var(--ci); }
+    .stat__valeur { font-size: 2.75rem; line-height: 1; font-weight: 700; margin: .75rem 0 .25rem; color: var(--text-title-grey); }
+    .stat__libelle { font-weight: 700; margin: 0; }
+    .stat__sous { font-size: .75rem; line-height: 1.25rem; color: var(--text-mention-grey); margin: .25rem 0 0; }
+
+    /* graphiques */
+    .panneau { height: 100%; padding: 1.5rem; background: var(--background-default-grey); border: 1px solid var(--border-default-grey); }
+    .barre-etat { display: flex; gap: 2px; height: 2.25rem; border-radius: .25rem; overflow: hidden; }
+    .seg { display: flex; align-items: center; justify-content: center; min-width: 1.5rem; color: #fff; font-size: .75rem; font-weight: 700; }
+    .seg--actu { background: var(--text-title-grey); }
+    .seg--partiel { background: var(--background-flat-warning); }
+    .seg--corrige { background: var(--background-flat-success); }
+    .seg--accepte { background: var(--text-mention-grey); }
+    .seg--seki { background: var(--background-action-high-blue-france); }
+    .seg--both { background: var(--background-action-high-green-emeraude); }
+    .seg--codex { background: var(--background-action-high-purple-glycine); }
+    .seg--eleve { background: var(--background-flat-error); }
+    .seg--modere { background: var(--background-flat-warning); }
+    .seg--faible { background: var(--background-flat-info); }
+    .legende { display: flex; flex-wrap: wrap; gap: .5rem 1.25rem; list-style: none; padding: 0; margin: 1rem 0 0; font-size: .75rem; }
+    .legende li { display: flex; align-items: center; gap: .375rem; }
+    .puce { display: inline-block; width: .75rem; height: .75rem; border-radius: 50%; }
+    .dom { display: grid; grid-template-columns: minmax(8rem, 12rem) 1fr 1.5rem; align-items: center; gap: .75rem; margin-bottom: .75rem; font-size: .875rem; }
+    .dom__barre { display: block; height: 1rem; border-radius: .25rem; overflow: hidden; background: var(--background-contrast-grey); }
+    .dom__barre .barre { display: flex; gap: 1px; height: 100%; }
+    .dom__barre .seg { min-width: 0; }
+    .dom__n { font-weight: 700; text-align: right; }
+
+    /* échelle de gravité */
+    .echelle { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1rem; }
+    .echelle__niveau { padding: 1rem 1.25rem; font-size: .875rem; line-height: 1.375rem; background: var(--background-default-grey);
+      border: 1px solid var(--border-default-grey); border-top: 4px solid var(--p); }
+    .echelle__titre { display: flex; justify-content: space-between; align-items: baseline; margin: 0 0 .5rem; font-weight: 700; }
+    .echelle__n { font-size: 1.75rem; line-height: 1; }
+    .p-P1 { --p: var(--background-flat-error); } .p-P2 { --p: var(--background-flat-warning); }
+    .p-P3 { --p: var(--background-flat-info); } .p-P4 { --p: var(--text-mention-grey); }
+
+    /* actions prioritaires */
+    .actions { list-style: none !important; padding: 0; margin: 0; }
+    .actions > li::marker { content: none; }
+    .action { display: flex; gap: 1rem; height: 100%; padding: 1.25rem; background: var(--background-default-grey);
+      border: 1px solid var(--border-default-grey); border-left: 4px solid var(--c); }
+    .action--critique { --c: var(--background-flat-error); }
+    .action--haute { --c: var(--background-flat-warning); }
+    .action--moyenne { --c: var(--background-flat-info); }
+    .action__num { flex: none; display: flex; align-items: center; justify-content: center; width: 2.25rem; height: 2.25rem;
+      border-radius: 50%; background: var(--c); color: #fff; font-weight: 700; }
+    .action__niveau { font-size: .6875rem; font-weight: 700; text-transform: uppercase; letter-spacing: .03em; color: var(--text-mention-grey); margin: 0; }
+    .action__titre { font-weight: 700; margin: 0 0 .5rem; }
+    .action__texte { font-size: .875rem; line-height: 1.375rem; margin: 0 0 .75rem; }
+
+    /* registre */
+    .tableau-risques td { vertical-align: top; }
+    .ligne td:first-child { box-shadow: inset 4px 0 0 var(--p); }
+    .prio-P1 { --p: var(--background-flat-error); } .prio-P2 { --p: var(--background-flat-warning); }
+    .prio-P3 { --p: var(--background-flat-info); } .prio-P4 { --p: var(--text-mention-grey); }
+    .prio { display: inline-block; margin-top: .375rem; padding: 0 .5rem; border-radius: 1rem; font-size: .6875rem; font-weight: 700;
+      line-height: 1.25rem; color: #fff; background: var(--p); }
+    .prio--P1 { --p: var(--background-flat-error); } .prio--P2 { --p: var(--background-flat-warning); }
+    .prio--P3 { --p: var(--background-flat-info); } .prio--P4 { --p: var(--text-mention-grey); }
+    .titre-risque { font-weight: 500; margin: 0; }
+    .outil { display: inline-block; padding: 0 .5rem; border-radius: 1rem; font-size: .6875rem; font-weight: 700; line-height: 1.25rem;
+      white-space: nowrap; color: #fff; }
+    .outil--seki { background: var(--background-action-high-blue-france); }
+    .outil--both { background: var(--background-action-high-green-emeraude); }
+    .outil--codex { background: var(--background-action-high-purple-glycine); }
+    .detail > td { background: var(--background-alt-grey) !important; padding: 1rem 1.25rem !important; }
+    .detail-grille { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+    .bloc { padding: 1rem; font-size: .875rem; line-height: 1.375rem; background: var(--background-default-grey); border: 1px solid var(--border-default-grey); }
+    .bloc__titre { display: flex; align-items: center; gap: .375rem; margin: 0 0 .5rem; font-weight: 700; }
+    .bloc--grav { grid-column: 1 / -1; border-left: 4px solid var(--p); }
+    .bloc--code { border-left: 4px solid var(--border-plain-info); }
+    .bloc--fix { grid-column: 1 / -1; border-left: 4px solid var(--border-plain-success); }
+    code { font-size: .8125rem; overflow-wrap: anywhere; }
+
+    @media (max-width: 62em) { .echelle { grid-template-columns: repeat(2, 1fr); } }
+    @media (max-width: 48em) { .detail-grille { grid-template-columns: 1fr; } .dom { grid-template-columns: 7rem 1fr 1.5rem; } }
+    @media print {
+      * { -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; box-shadow: none !important; }
+      .no-print, .fr-header, .fr-skiplinks, .fr-footer { display: none !important; }
+      .ligne td:first-child { border-left: 4px solid var(--p); }
+      @page { size: A4 landscape; margin: 1.2cm; }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="fr-skiplinks no-print">
+    <div class="fr-container"><ul class="fr-skiplinks__list">
+      <li><a class="fr-link" href="#contenu">Contenu</a></li>
+      <li><a class="fr-link" href="#registre">Registre</a></li>
+    </ul></div>
+  </div>
+
+  <header role="banner" class="fr-header no-print">
+    <div class="fr-header__body"><div class="fr-container"><div class="fr-header__body-row">
+      <div class="fr-header__brand fr-enlarge-link">
+        <div class="fr-header__brand-top">
+          <div class="fr-header__logo"><p class="fr-logo">République<br>Française</p></div>
+        </div>
+        <div class="fr-header__service">
+          <a href="#contenu" title="Exemple de rapport"><p class="fr-header__service-title">Rapport d'audit — service-demo</p></a>
+          <p class="fr-header__service-tagline">Exemple fictif de démonstration</p>
+        </div>
+      </div>
+    </div></div></div>
+  </header>
+
+  <div class="fr-notice fr-notice--warning">
+    <div class="fr-container"><div class="fr-notice__body">
+      <p class="fr-notice__title">⚠️ Exemple 100 % fictif — sert uniquement à tester l'affichage. Aucun projet, chiffre ou finding réel.</p>
+    </div></div>
+  </div>
+
+  <section class="hero fr-py-6w">
+    <div class="fr-container">
+      <h1 class="fr-mb-2w">🛡️ Registre des risques de sécurité</h1>
+      <p class="fr-text--lead">Audit statique source-first + passe dynamique sur préprod. Périmètre : API back-office
+        et portail public. Document de démonstration, contenu inventé.</p>
+      <ul class="fr-tags-group">
+        <li><p class="fr-tag">Cible : service-demo@a1b2c3d</p></li>
+        <li><p class="fr-tag">Profil : standard</p></li>
+        <li><p class="fr-tag">30 février 2026</p></li>
+        <li><p class="fr-tag">Sources : Seki + Codex (fictif)</p></li>
+      </ul>
+    </div>
+  </section>
+
+  <main id="contenu" role="main" class="fr-container fr-py-6w">
+
+    <!-- VUE D'ENSEMBLE -->
+    <h2 class="fr-h3 section-titre"><span class="fr-icon-dashboard-3-line" aria-hidden="true"></span>Vue d'ensemble 📊</h2>
+    <div class="fr-grid-row fr-grid-row--gutters fr-mb-4w fr-mt-2w">
+      <div class="fr-col-6 fr-col-md-3"><div class="stat stat--info"><p class="stat__valeur">9</p><p class="stat__libelle">risques confirmés</p><p class="stat__sous">périmètre back-office + portail</p></div></div>
+      <div class="fr-col-6 fr-col-md-3"><div class="stat stat--error"><p class="stat__valeur">2</p><p class="stat__libelle">critiques (P1)</p><p class="stat__sous">à traiter en premier</p></div></div>
+      <div class="fr-col-6 fr-col-md-3"><div class="stat stat--warning"><p class="stat__valeur">3</p><p class="stat__libelle">à valider</p><p class="stat__sous">bloqueur hors du code</p></div></div>
+      <div class="fr-col-6 fr-col-md-3"><div class="stat stat--success"><p class="stat__valeur">4</p><p class="stat__libelle">déjà corrigés</p><p class="stat__sous">vérifiés dans le code</p></div></div>
+    </div>
+
+    <div class="fr-grid-row fr-grid-row--gutters fr-mb-6w">
+      <div class="fr-col-12 fr-col-md-6">
+        <div class="panneau">
+          <h3 class="fr-h6 fr-mb-2w">État dans le code</h3>
+          <div class="barre-etat">
+            <span class="seg seg--actu" style="flex:3">3 actuels</span>
+            <span class="seg seg--partiel" style="flex:2">2 partiels</span>
+            <span class="seg seg--corrige" style="flex:4">4 corrigés</span>
+            <span class="seg seg--accepte" style="flex:1">1</span>
+          </div>
+          <ul class="legende">
+            <li><span class="puce" style="background:var(--text-title-grey)"></span>Actuel</li>
+            <li><span class="puce" style="background:var(--background-flat-warning)"></span>Partiel</li>
+            <li><span class="puce" style="background:var(--background-flat-success)"></span>Corrigé</li>
+            <li><span class="puce" style="background:var(--text-mention-grey)"></span>Accepté</li>
+          </ul>
+        </div>
+      </div>
+      <div class="fr-col-12 fr-col-md-6">
+        <div class="panneau">
+          <h3 class="fr-h6 fr-mb-2w">Risques ouverts par domaine et gravité</h3>
+          <div class="dom"><span class="dom__nom">Autorisation</span><span class="dom__barre"><span class="barre"><span class="seg seg--eleve" style="flex:2"></span><span class="seg seg--modere" style="flex:1"></span></span></span><span class="dom__n">3</span></div>
+          <div class="dom"><span class="dom__nom">Authentification</span><span class="dom__barre"><span class="barre"><span class="seg seg--eleve" style="flex:1"></span></span></span><span class="dom__n">1</span></div>
+          <div class="dom"><span class="dom__nom">Upload / fichiers</span><span class="dom__barre"><span class="barre"><span class="seg seg--modere" style="flex:1"></span></span></span><span class="dom__n">1</span></div>
+          <div class="dom"><span class="dom__nom">Configuration</span><span class="dom__barre"><span class="barre"><span class="seg seg--faible" style="flex:2"></span></span></span><span class="dom__n">2</span></div>
+          <ul class="legende">
+            <li><span class="puce" style="background:var(--background-flat-error)"></span>Élevée</li>
+            <li><span class="puce" style="background:var(--background-flat-warning)"></span>Modérée</li>
+            <li><span class="puce" style="background:var(--background-flat-info)"></span>Faible</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <!-- ÉCHELLE -->
+    <h2 class="fr-h3 section-titre fr-mt-2w"><span class="fr-icon-scales-3-line" aria-hidden="true"></span>Comment lire la gravité ⚖️</h2>
+    <div class="echelle fr-mt-2w fr-mb-6w">
+      <div class="echelle__niveau p-P1"><p class="echelle__titre">P1 <span class="echelle__n">Critique</span></p><p>Exploitable sans (ou peu de) prérequis, impact majeur : RCE, fuite de données, prise de compte.</p></div>
+      <div class="echelle__niveau p-P2"><p class="echelle__titre">P2 <span class="echelle__n">Élevé</span></p><p>Prérequis réaliste rempli → accès à des données ou compromission ; ou déni de service.</p></div>
+      <div class="echelle__niveau p-P3"><p class="echelle__titre">P3 <span class="echelle__n">Modéré</span></p><p>Scénario restreint (accès interne, un compte donné) ou impact limité.</p></div>
+      <div class="echelle__niveau p-P4"><p class="echelle__titre">P4 <span class="echelle__n">Faible</span></p><p>Bonne pratique, durcissement, bruit de scanner justifié.</p></div>
+    </div>
+
+    <!-- ACTIONS -->
+    <h2 class="fr-h3 section-titre"><span class="fr-icon-alarm-warning-line" aria-hidden="true"></span>À traiter en premier 🚨</h2>
+    <ul class="actions fr-grid-row fr-grid-row--gutters fr-mt-2w fr-mb-6w">
+      <li class="fr-col-12 fr-col-md-4"><div class="action action--critique"><span class="action__num">1</span><div><p class="action__niveau">Critique</p><p class="action__titre">Fermer l'IDOR back-office</p><p class="action__texte">Lier chaque ressource au tenant de la session au dernier point de décision.</p></div></div></li>
+      <li class="fr-col-12 fr-col-md-4"><div class="action action--critique"><span class="action__num">2</span><div><p class="action__niveau">Critique</p><p class="action__titre">Épingler l'algorithme JWT</p><p class="action__texte">Refuser <code>alg:none</code> et RS256→HS256 ; rotation de clé.</p></div></div></li>
+      <li class="fr-col-12 fr-col-md-4"><div class="action action--haute"><span class="action__num">3</span><div><p class="action__niveau">Haute</p><p class="action__titre">Valider le contenu à l'upload</p><p class="action__texte">Type réel + service en <code>attachment</code> (quick win).</p></div></div></li>
+    </ul>
+
+    <!-- REGISTRE -->
+    <h2 class="fr-h3 section-titre" id="registre"><span class="fr-icon-list-check" aria-hidden="true"></span>Registre 📋</h2>
+    <div class="fr-table fr-table--bordered fr-mt-2w">
+      <table class="tableau-risques">
+        <caption>Registre des risques (exemple fictif) — un constat = vérifié / expose / correctif</caption>
+        <thead><tr>
+          <th scope="col">Réf.</th><th scope="col">Outil</th><th scope="col">Risque</th>
+          <th scope="col">État dans le code</th><th scope="col">Gravité</th>
+        </tr></thead>
+        <tbody>
+          <tr class="ligne prio-P1"><td>R-01</td><td><span class="outil outil--both">Seki+Codex</span></td>
+            <td><p class="titre-risque">IDOR sur l'API back-office</p></td><td>Actuel</td>
+            <td><span class="prio prio--P1">P1</span></td></tr>
+          <tr class="detail"><td colspan="5"><div class="detail-grille">
+            <div class="bloc bloc--grav prio-P1"><p class="bloc__titre"><span class="fr-icon-scales-3-line fr-icon--sm" aria-hidden="true"></span>Gravité réelle : élevée</p><p><strong>Qui peut l'exploiter :</strong> un utilisateur authentifié d'une autre structure.</p><p>L'endpoint accepte un <code>structureId</code> du body sans contrôle d'appartenance → lecture cross-tenant.</p></div>
+            <div class="bloc bloc--code"><p class="bloc__titre"><span class="fr-icon-code-s-slash-line fr-icon--sm" aria-hidden="true"></span>Où (fictif)</p><p><code>src/api/dossiers.controller.ts:112</code></p></div>
+            <div class="bloc"><p class="bloc__titre">Vérification</p><p>Confirmé en dynamique sur préprod (GET de suivi) avec l'UA <code>social-pentester-dnum</code>.</p></div>
+            <div class="bloc bloc--fix"><p class="bloc__titre"><span class="fr-icon-tools-line fr-icon--sm" aria-hidden="true"></span>Correctif</p><p>Résoudre la ressource à partir du tenant de la session, jamais d'un identifiant du body.</p></div>
+          </div></td></tr>
+
+          <tr class="ligne prio-P1"><td>R-02</td><td><span class="outil outil--seki">Seki</span></td>
+            <td><p class="titre-risque">JWT : algorithme non vérifié</p></td><td>Actuel</td>
+            <td><span class="prio prio--P1">P1</span></td></tr>
+
+          <tr class="ligne prio-P3"><td>R-03</td><td><span class="outil outil--codex">Codex</span></td>
+            <td><p class="titre-risque">Upload : type MIME non contrôlé</p></td><td>Partiel</td>
+            <td><span class="prio prio--P3">P3</span></td></tr>
+
+          <tr class="ligne prio-P4"><td>R-04</td><td><span class="outil outil--seki">Seki</span></td>
+            <td><p class="titre-risque">En-têtes de sécurité manquants</p></td><td>Accepté</td>
+            <td><span class="prio prio--P4">P4</span></td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- SOURCES -->
+    <h2 class="fr-h3 section-titre fr-mt-6w"><span class="fr-icon-book-2-line" aria-hidden="true"></span>Sources &amp; méthode</h2>
+    <div class="fr-table fr-table--bordered fr-mt-2w">
+      <table>
+        <caption>Rapports analysés (fictif)</caption>
+        <thead><tr><th scope="col">Réf.</th><th scope="col">Date</th><th scope="col">Commit audité</th><th scope="col">Méthode</th><th scope="col">Apport</th></tr></thead>
+        <tbody>
+          <tr><td>R1</td><td>08/02/2026</td><td><code>a1b2c3d</code></td><td>Seki — statique</td><td>Autorisation, injection</td></tr>
+          <tr><td>R2</td><td>09/02/2026</td><td><code>a1b2c3d</code></td><td>Codex — statique</td><td>Upload, config</td></tr>
+          <tr><td>R3</td><td>10/02/2026</td><td><code>a1b2c3d</code></td><td>Dynamique préprod (UA dédié)</td><td>Confirmation IDOR</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="fr-text--sm fr-mt-2w"><strong>Niveau de preuve :</strong> chaque constat P1/P2 est vérifié dans le code
+      (<code>fichier:ligne</code>) et, pour la dynamique, confirmé par un GET de suivi. <strong>Incohérences relevées :</strong>
+      une source annonçait R-04 « corrigé » alors que le code montrait l'inverse — tranché par lecture du code (exemple fictif).</p>
+
+  </main>
+
+  <footer class="fr-footer no-print" role="contentinfo">
+    <div class="fr-container"><div class="fr-footer__bottom"><ul class="fr-footer__bottom-list">
+      <li class="fr-footer__bottom-item"><span class="fr-footer__bottom-link">Exemple fictif — gabarit design-rapport / dataviz-seki</span></li>
+      <li class="fr-footer__bottom-item"><span class="fr-footer__bottom-link">Un vrai rapport reste privé, hors du dépôt</span></li>
+    </ul></div></div>
+  </footer>
+
+</body>
+</html>

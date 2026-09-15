@@ -14,6 +14,7 @@ fail() { printf '\033[0;31m  ✗ %s\033[0m\n' "$1" >&2; blocked=1; }
 DENY_EXT='xlsx|xls|xlsm|csv|tsv|log|sql|dump|bak|zip|gz|tgz|tar|7z|rar|pdf|pcap|pcapng|har|sqlite|sqlite3|db|pem|key|crt|cer|der|p12|pfx|jks|keystore|ppk'
 DENY_NAME='(^|/)\.env($|\.)|dump|(^|/)export|backup|secret|credential|id_rsa|id_ed25519'
 MAX_BYTES=1048576
+repo=$(git rev-parse --show-toplevel)
 
 # Fichiers suivis (via fichier temporaire : la boucle tourne dans le shell
 # principal, donc `blocked` est bien conservé).
@@ -21,6 +22,22 @@ tmp=$(mktemp)
 git ls-files >"$tmp"
 while IFS= read -r f; do
   [ -z "$f" ] && continue
+
+  # Symlink : pas de contenu propre. Vérifier seulement qu'il pointe DANS le
+  # dépôt, puis passer (mêmes raisons que le pre-commit).
+  if [ "$(git ls-files -s -- "$f" | awk '{print $1}')" = "120000" ]; then
+    target=$(git show "HEAD:$f" 2>/dev/null)
+    case "$target" in
+      /*) fail "symlink absolu (hors dépôt) suivi : $f -> $target" ;;
+      *)  d=$(cd "$repo/$(dirname "$f")" 2>/dev/null && cd "$(dirname "$target")" 2>/dev/null && pwd || echo "")
+          case "$d/" in
+            "$repo"/*|"$repo"/) : ;;
+            *) fail "symlink hors du dépôt suivi : $f -> $target" ;;
+          esac ;;
+    esac
+    continue
+  fi
+
   printf '%s' "$f" | grep -Eiq "$DENY_NAME" && fail "nom suspect suivi : $f"
   case "$f" in
     *.*) ext=$(printf '%s' "${f##*.}" | tr 'A-Z' 'a-z')
